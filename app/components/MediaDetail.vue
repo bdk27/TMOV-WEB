@@ -16,10 +16,12 @@ const {
   getWatchProviders,
   getSocialLinks,
 } = useTmdb();
+const tmdbStore = useTmdbStore();
 const authStore = useAuthStore();
 const router = useRouter();
 const toast = useToast();
 const { isFavorite, handleFavorite } = useFavorite(props.item);
+const { nowPlayingMovies } = storeToRefs(tmdbStore);
 
 // 判斷類型
 const isTv = computed(() => props.item.media_type === "tv");
@@ -29,7 +31,7 @@ const title = computed(() => getDetailTitle(props.item));
 
 // 日期 (生日 或 上映日)
 const dateLabel = computed(
-  () => props.item.release_date || props.item.first_air_date || ""
+  () => props.item.release_date || props.item.first_air_date || "",
 );
 
 // 副標題 (出生地 或 標語)
@@ -56,7 +58,7 @@ const crewListItems = computed(() => {
 
 // 推薦列表
 const recommendations = computed(
-  () => props.item.recommendations?.results || []
+  () => props.item.recommendations?.results || [],
 );
 
 // 季數列表
@@ -74,7 +76,7 @@ const getYear = (dateStr?: string) => {
 const videos = computed(() =>
   Array.isArray(props.item.videos?.results)
     ? props.item.videos.results.filter((v) => v.site === "YouTube")
-    : []
+    : [],
 );
 const activeVideo = ref<any>(null);
 const isVideoModalOpen = ref(false);
@@ -205,6 +207,21 @@ const social = computed(() => getSocialLinks(props.item));
 // 觀看平台
 const providers = computed(() => getWatchProviders(props.item));
 
+// 是否能訂票
+const canBookTicket = computed(() => {
+  if (nowPlayingMovies.value.length > 0) {
+    return nowPlayingMovies.value.some((m) => m.id === props.item.id);
+  }
+
+  if (isTv.value) return false;
+
+  if (props.item.status !== "Released") return false;
+
+  if (!props.item.release_date) return false;
+
+  return true;
+});
+
 // 訂票點擊
 const handleBooking = () => {
   if (!authStore.isAuthenticated) {
@@ -290,6 +307,7 @@ const handleBooking = () => {
             </UButton>
 
             <UButton
+              v-if="canBookTicket"
               block
               size="xl"
               color="secondary"
@@ -595,7 +613,7 @@ const handleBooking = () => {
                     :src="
                       backdropUrl(
                         item.belongs_to_collection.backdrop_path,
-                        'original'
+                        'original',
                       )
                     "
                     class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"

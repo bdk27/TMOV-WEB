@@ -258,13 +258,13 @@ export function useTmdb() {
       `/api/tmdb/search?${params.toString()}`,
       {
         credentials: "include",
-      }
+      },
     );
   };
 
   // 背景圖 + 預告片
   const fetchBackdrop = async (
-    category: TmdbPopularCategory = "movie"
+    category: TmdbPopularCategory = "movie",
   ): Promise<{
     backdropDesktopUrl: string;
     backdropMobileUrl: string;
@@ -287,7 +287,7 @@ export function useTmdb() {
 
   // 趨勢(今日、本週)
   const fetchTrending = async (
-    timeWindow: "day" | "week"
+    timeWindow: "day" | "week",
   ): Promise<TmdbPaginatedResponse<TmdbItem>> => {
     const apiUrl = `/api/tmdb/trending?time_window=${timeWindow}`;
 
@@ -303,7 +303,7 @@ export function useTmdb() {
   // 熱門列表(電影、電視劇、動畫、綜藝、人物)
   const fetchPopular = async (
     category: TmdbPopularCategory,
-    page: number = 1
+    page: number = 1,
   ): Promise<TmdbPaginatedResponse<TmdbItem>> => {
     let endpoint = "";
     let mediaType: "movie" | "tv" | "person" = "movie";
@@ -369,7 +369,7 @@ export function useTmdb() {
 
   // 現正熱映
   const fetchNowPlaying = async (
-    page = 1
+    page = 1,
   ): Promise<TmdbPaginatedResponse<TmdbItem>> => {
     const apiUrl = `/api/tmdb/now-playing`;
     const response = await $fetch<TmdbPaginatedResponse<TmdbItem>>(apiUrl, {
@@ -386,7 +386,7 @@ export function useTmdb() {
 
   // 即將上映
   const fetchUpcoming = async (
-    page: number = 1
+    page: number = 1,
   ): Promise<TmdbPaginatedResponse<TmdbItem>> => {
     const apiUrl = `/api/tmdb/upcoming`;
     const response = await $fetch<TmdbPaginatedResponse<TmdbItem>>(apiUrl, {
@@ -403,7 +403,7 @@ export function useTmdb() {
 
   // 好評推薦
   const fetchTopRated = async (
-    page: number = 1
+    page: number = 1,
   ): Promise<TmdbPaginatedResponse<TmdbItem>> => {
     const apiUrl = `/api/tmdb/top-rated`;
     const response = await $fetch<TmdbPaginatedResponse<TmdbItem>>(apiUrl, {
@@ -482,7 +482,7 @@ export function useTmdb() {
 
   // 取得觀看平台
   const getWatchProviders = (
-    item: TmdbDetail | TmdbItem
+    item: TmdbDetail | TmdbItem,
   ): TmdbWatchProvider[] => {
     if (Array.isArray(item.custom_watch_providers)) {
       return item.custom_watch_providers;
@@ -513,7 +513,7 @@ export function useTmdb() {
 
     // 排序
     return Array.from(unique.values()).sort(
-      (a, b) => (a.display_priority || 999) - (b.display_priority || 999)
+      (a, b) => (a.display_priority || 999) - (b.display_priority || 999),
     );
   };
 
