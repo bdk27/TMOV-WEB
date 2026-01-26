@@ -5,7 +5,6 @@ import type { FormSubmitEvent, AuthFormField } from "@nuxt/ui";
 const authStore = useAuthStore();
 const router = useRouter();
 const toast = useToast();
-
 const authForm = useTemplateRef("authForm");
 
 const errorMessage = ref("");
@@ -29,23 +28,7 @@ const fields: AuthFormField[] = [
   },
 ];
 
-const providers = [
-  {
-    label: "Google",
-    icon: "i-simple-icons-google",
-    onClick: () => {
-      toast.add({ title: "Google", description: "使用 Google 登入中" });
-    },
-  },
-];
-
-const schema = z.object({
-  email: z.email("無效的 email"),
-  password: z.string("密碼為必填").min(8, "密碼長度至少為 8 個字元"),
-});
-
-type Schema = z.output<typeof schema>;
-
+type Schema = z.output<typeof registerSchema>;
 async function onSubmit(payload: FormSubmitEvent<Schema>) {
   const res = await authStore.register({
     email: payload.data.email,
@@ -72,15 +55,16 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
 </script>
 
 <template>
-  <div class="flex flex-col items-center justify-center gap-4 p-4">
+  <div
+    class="min-h-[calc(100vh-64px)] flex flex-col items-center justify-center gap-4 p-4"
+  >
     <UPageCard class="w-full max-w-md">
       <UAuthForm
         ref="authForm"
-        :schema="schema"
+        :schema="registerSchema"
         title="註冊"
         icon="i-lucide-user-plus"
         :fields="fields"
-        :providers="providers"
         separator="或"
         :submit="{
           label: '註冊',

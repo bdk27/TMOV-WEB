@@ -35,15 +35,8 @@ const fields: AuthFormField[] = [
   },
 ];
 
-// 驗證
-type Schema = z.output<typeof schema>;
-const schema = z.object({
-  email: z.email("無效的 email"),
-  password: z.string("密碼為必填").min(8, "密碼長度至少為 8 個字元"),
-  rememberMe: z.boolean().optional(),
-});
-
 // 提交表單
+type Schema = z.output<typeof loginSchema>;
 async function onSubmit(payload: FormSubmitEvent<Schema>) {
   errorMessage.value = "";
 
@@ -76,12 +69,12 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
 
 <template>
   <div
-    class="min-h-[calc(100vh-64px)] dark:bg-gray-950/50 bg-white flex flex-col items-center justify-center gap-4 p-4"
+    class="min-h-[calc(100vh-64px)] flex flex-col items-center justify-center gap-4 p-4"
   >
     <UPageCard class="w-full max-w-md shadow-md">
       <UAuthForm
         ref="authForm"
-        :schema="schema"
+        :schema="loginSchema"
         title="登入"
         icon="i-lucide-user"
         :fields="fields"
@@ -112,11 +105,11 @@ async function onSubmit(payload: FormSubmitEvent<Schema>) {
             </div>
           </div>
         </template>
-        <template #password-hint>
+        <!-- <template #password-hint>
           <ULink to="#" class="text-primary font-medium" tabindex="-1"
             >忘記密碼?</ULink
           >
-        </template>
+        </template> -->
         <template #validation>
           <UAlert
             v-if="errorMessage"

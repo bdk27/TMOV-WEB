@@ -80,7 +80,7 @@ watch(
       state.address = user.address || "";
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 // 上傳大頭貼
@@ -137,23 +137,7 @@ async function onFileSelect(event: Event) {
 }
 
 // 更新基本資料
-const phoneRegex = /^09\d{8}$/;
-const profileSchema = z.object({
-  displayName: z.string().min(1, "暱稱不能為空"),
-  pictureUrl: z.string().optional(),
-  gender: z.string().optional(),
-  birthDate: z.string().optional(),
-  phone: z
-    .string()
-    .refine(
-      (val) => !val || phoneRegex.test(val),
-      "手機號碼格式錯誤 (例: 0912345678)"
-    )
-    .optional(),
-  address: z.string().optional(),
-});
 type ProfileSchema = z.output<typeof profileSchema>;
-
 async function handleUpdateProfile(payload: FormSubmitEvent<ProfileSchema>) {
   loading.value = true;
 
@@ -191,20 +175,8 @@ async function handleUpdateProfile(payload: FormSubmitEvent<ProfileSchema>) {
   }
 }
 
-// 修改密碼
-const passwordSchema = z
-  .object({
-    currentPassword: z.string().min(1, "請輸入目前密碼"),
-    newPassword: z.string().min(8, "新密碼長度至少需 8 碼"),
-    confirmPassword: z.string().min(1, "請再次輸入新密碼"),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "兩次輸入的密碼不一致",
-    path: ["confirmPassword"], // 錯誤訊息會顯示在 confirmPassword 欄位下
-  });
-
-type PasswordSchema = z.output<typeof passwordSchema>;
-
+// 修改密碼`
+type PasswordSchema = z.output<typeof changePasswordSchema>;
 async function handleChangePassword(payload: FormSubmitEvent<PasswordSchema>) {
   loading.value = true;
   try {
@@ -219,17 +191,18 @@ async function handleChangePassword(payload: FormSubmitEvent<PasswordSchema>) {
 
     toast.add({
       title: "密碼修改成功",
-      description: "請使用新密碼重新登入",
+      description: "請使用新密碼重新登入。",
       color: "primary",
+      icon: "i-heroicons-check-circle",
     });
 
-    passwordState.currentPassword = "";
-    passwordState.newPassword = "";
-    passwordState.confirmPassword = "";
+    authStore.logout();
+
+    router.replace("/login");
   } catch (error: any) {
     toast.add({
       title: "修改失敗",
-      description: error.message || "請確認舊密碼是否正確",
+      description: "請確認舊密碼是否正確",
       color: "error",
     });
   } finally {
@@ -241,20 +214,6 @@ async function handleChangePassword(payload: FormSubmitEvent<PasswordSchema>) {
 <template>
   <div class="min-h-[calc(100vh-64px)] px-4 py-12 bg-gray-50 dark:bg-gray-950">
     <div class="max-w-2xl mx-auto">
-      <div class="flex items-center justify-between mb-6">
-        <!-- <h1 class="text-xl font-bold text-gray-900 dark:text-white">
-          編輯個人資料
-        </h1> -->
-        <UButton
-          color="neutral"
-          variant="ghost"
-          icon="i-heroicons-arrow-left"
-          @click="$router.back()"
-        >
-          返回
-        </UButton>
-      </div>
-
       <UTabs v-model="selectedTab" :items="items" class="w-full">
         <!-- 基本資料 -->
         <template #account="{ item }">
@@ -398,7 +357,7 @@ async function handleChangePassword(payload: FormSubmitEvent<PasswordSchema>) {
             </template>
 
             <UForm
-              :schema="passwordSchema"
+              :schema="changePasswordSchema"
               :state="passwordState"
               class="w-full flex flex-col items-center justify-center gap-6"
               @submit="handleChangePassword"
@@ -447,7 +406,7 @@ async function handleChangePassword(payload: FormSubmitEvent<PasswordSchema>) {
               <UFormField
                 label="新密碼"
                 name="newPassword"
-                help="長度至少 8 個字元"
+                help="長度至少 8 個字元、包含英文字母與數字"
                 class="w-full"
                 required
               >
